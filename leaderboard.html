@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard · MATRIX</title>
+<style>
+/* MATRIX leaderboard, light site. Prototype. The names and counts below are
+   demo data; the live page fills them from the records. */
+:root {
+  --ink: #0b1210; --ink2: #3b4a43; --dim: #6b7a72; --line: #e3ebe6; --line2: #cfdcd4;
+  --mx: #16a34a; --mx-hi: #22c55e; --mx-soft: #ecfdf3; --mx-deep: #0d6b33;
+  --gold: #c99a06; --silver: #8a97a0; --bronze: #b4652d;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --sans: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.5 var(--sans); }
+.wrap { width: min(980px, 100% - 40px); margin: 0 auto; padding: 36px 0 24px; }
+
+/* title with an underline that draws itself (scifi-ui holounder, in green) */
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding-bottom: 12px; border-bottom: 1px solid var(--ink); position: relative; }
+.head::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 3px; width: 160px; background: var(--mx-hi);
+  box-shadow: 0 0 10px rgb(34 197 94 / .55); transform-origin: left; animation: draw 800ms cubic-bezier(.16,1,.3,1) 150ms both; }
+@keyframes draw { from { transform: scaleX(0); } }
+h1 { margin: 0; font: 700 30px/1.1 var(--sans); letter-spacing: -.01em; }
+.kicker { display: block; font: 600 11px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--mx); margin-bottom: 6px; }
+.totals { display: flex; gap: 22px; font: 12px var(--mono); color: var(--dim); }
+.totals b { display: block; font: 700 20px var(--mono); color: var(--ink); }
+
+/* podium: top three by total contributions */
+.podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 14px; margin: 28px 0 8px; }
+.step { position: relative; text-align: center; padding: 18px 12px 14px; border: 1px solid var(--line2); border-radius: 6px;
+  background: linear-gradient(180deg, #fff, #f6faf8); animation: rise 600ms cubic-bezier(.16,1,.3,1) both; }
+.step.p1 { order: 2; padding-top: 26px; border-color: var(--mx-hi); background: linear-gradient(180deg, var(--mx-soft), #fff);
+  box-shadow: 0 10px 30px -14px rgb(22 163 74 / .55); animation-delay: 260ms; }
+.step.p2 { order: 1; animation-delay: 120ms; } .step.p3 { order: 3; animation-delay: 380ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.medal { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 12px var(--mono); color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .15); }
+.p1 .medal { background: var(--gold); } .p2 .medal { background: var(--silver); } .p3 .medal { background: var(--bronze); }
+.av { width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 15px var(--mono); color: var(--mx-deep); background: var(--mx-soft); border: 1.5px solid var(--mx-hi); }
+.p1 .av { width: 56px; height: 56px; font-size: 18px; }
+.step .who { font-weight: 600; overflow-wrap: anywhere; }
+.step .score { font: 700 26px/1.2 var(--mono); color: var(--mx-deep); margin-top: 4px; }
+.step .score small { display: block; font: 500 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+
+/* the table */
+.tablewrap { overflow-x: auto; margin-top: 22px; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th { text-align: right; padding: 10px 12px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2);
+  border-bottom: 1.5px solid var(--ink); line-height: 1.35; vertical-align: bottom; }
+th:first-child, th:nth-child(2) { text-align: left; }
+th button { all: unset; cursor: pointer; }
+th button:hover, th button:focus-visible { color: var(--mx); }
+th button:focus-visible { outline: 2px solid var(--mx-hi); outline-offset: 3px; }
+th button::after { content: ""; display: inline-block; vertical-align: middle; width: 0; height: 0; margin: 4px 0 0 6px;
+  border: 4px solid transparent; border-top-color: currentColor; opacity: .25; }
+th[aria-sort="descending"] button { color: var(--mx); }
+th[aria-sort="descending"] button::after { opacity: 1; }
+td { padding: 12px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; }
+td:first-child { width: 44px; text-align: left; font: 600 13px var(--mono); color: var(--dim); }
+td.person { text-align: left; }
+.person-in { display: flex; align-items: center; gap: 10px; }
+.person-in .av { width: 30px; height: 30px; margin: 0; font-size: 11px; border-width: 1px; flex: none; }
+tbody tr { transition: background .15s; animation: row 400ms ease-out both; }
+tbody tr:hover { background: #f5faf7; }
+@keyframes row { from { opacity: 0; transform: translateX(-6px); } }
+
+/* a count is a link with a bar behind it, scaled to the column's top value */
+.n { position: relative; display: inline-block; min-width: 60px; padding: 3px 8px; font: 600 14px var(--mono); text-align: right;
+  border-radius: 3px; text-decoration: none; color: var(--mx-deep); isolation: isolate; }
+.n::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); z-index: -1; border-radius: 3px;
+  background: linear-gradient(90deg, rgb(34 197 94 / .10), rgb(34 197 94 / .26)); transform-origin: left; animation: bar 700ms cubic-bezier(.16,1,.3,1) 300ms both; }
+@keyframes bar { from { transform: scaleX(0); } }
+a.n:hover, a.n:focus-visible { color: #fff; background: var(--mx); }
+a.n:focus-visible { outline: 2px solid var(--mx-hi); outline-offset: 2px; }
+.n.zero { color: #b8c4bd; font-weight: 400; }
+
+.note { margin: 16px 0 0; font-size: 13px; color: var(--dim); max-width: 70ch; }
+footer { margin-top: 48px; padding: 16px 0; border-top: 1px solid var(--line); text-align: center; font: 12px var(--mono); color: var(--dim); letter-spacing: .06em; }
+footer a { color: var(--mx); text-decoration: none; text-transform: uppercase; font-weight: 600; }
+footer a:hover, footer a:focus-visible { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .podium { grid-template-columns: 1fr; }
+  .step.p1, .step.p2, .step.p3 { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div><span class="kicker">MATRIX · contributors</span><h1>Leaderboard</h1></div>
+    <div class="totals" id="totals" aria-label="Totals"></div>
+  </header>
+
+  <section class="podium" id="podium" aria-label="Top three by total contributions"></section>
+
+  <div class="tablewrap">
+    <table>
+      <caption class="sr" style="position:absolute;left:-9999px">Contributions per person</caption>
+      <thead><tr>
+        <th scope="col">#</th>
+        <th scope="col">Person</th>
+        <th scope="col" data-key="seeded"><button type="button">Papers seeded</button></th>
+        <th scope="col" data-key="ingested"><button type="button">Papers ingested</button></th>
+        <th scope="col" data-key="reviewed"><button type="button">Experiments reviewed</button></th>
+        <th scope="col" data-key="feedback"><button type="button">Feedback given</button></th>
+        <th scope="col" data-key="total"><button type="button">Total</button></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <p class="note">Counted from the records: who suggested each paper (seed documents, app uploads), who wrote each expert review and who left feedback. Click a count for what that person left. The podium ranks by the total of all four.</p>
+
+  <footer><a href="index.html">Home</a> · <a href="#">About</a> · BUILD demo</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Demo data. Invented names, so nothing real is published from this repo.
+  var PEOPLE = [
+    { name: "Demo Researcher A", seeded: 4, ingested: 3, reviewed: 9, feedback: 13 },
+    { name: "Demo Researcher B", seeded: 0, ingested: 0, reviewed: 2, feedback: 6 },
+    { name: "Demo Researcher C", seeded: 7, ingested: 5, reviewed: 0, feedback: 1 },
+    { name: "demo.user@example.edu", seeded: 1, ingested: 0, reviewed: 0, feedback: 0 }
+  ];
+  var KEYS = ["seeded", "ingested", "reviewed", "feedback"];
+  PEOPLE.forEach(function (p) { p.total = KEYS.reduce(function (s, k) { return s + p[k]; }, 0); });
+
+  function initials(n) {
+    var w = n.split(/[\s@.]+/).filter(Boolean);
+    return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  // totals, read off the rows so they cannot drift from them
+  var tot = document.getElementById("totals");
+  [["seeded", "seeded"], ["reviewed", "reviewed"], ["feedback", "feedback"]].forEach(function (k) {
+    var s = PEOPLE.reduce(function (a, p) { return a + p[k[0]]; }, 0);
+    tot.insertAdjacentHTML("beforeend", "<div><b>" + s + "</b>" + k[1] + "</div>");
+  });
+  tot.insertAdjacentHTML("beforeend", "<div><b>" + PEOPLE.length + "</b>people</div>");
+
+  // podium
+  var top = PEOPLE.slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 3);
+  document.getElementById("podium").innerHTML = top.map(function (p, i) {
+    return '<div class="step p' + (i + 1) + '"><span class="medal" aria-label="Place ' + (i + 1) + '">' + (i + 1) + '</span>' +
+      '<div class="av" aria-hidden="true">' + initials(p.name) + '</div><div class="who">' + esc(p.name) + '</div>' +
+      '<div class="score">' + p.total + '<small>contributions</small></div></div>';
+  }).join("");
+
+  // table, sortable by any count
+  var sortKey = "total", tbody = document.getElementById("rows");
+  function render() {
+    var rows = PEOPLE.slice().sort(function (a, b) { return b[sortKey] - a[sortKey] || b.total - a.total; });
+    var max = {}; KEYS.concat("total").forEach(function (k) { max[k] = Math.max.apply(null, PEOPLE.map(function (p) { return p[k]; })) || 1; });
+    tbody.innerHTML = rows.map(function (p, i) {
+      return '<tr style="animation-delay:' + (i * 50) + 'ms"><td>' + (i + 1) + '</td>' +
+        '<td class="person"><span class="person-in"><span class="av" aria-hidden="true">' + initials(p.name) + '</span>' + esc(p.name) + '</span></td>' +
+        KEYS.concat("total").map(function (k) {
+          var v = p[k], w = (v / max[k] * 100).toFixed(1) + "%";
+          return '<td>' + (v === 0 ? '<span class="n zero">0</span>'
+            : (k === "total" ? '<span class="n" style="--w:' + w + '">' + v + '</span>'
+            : '<a class="n" href="#" style="--w:' + w + '" aria-label="' + v + ' ' + k + ' by ' + esc(p.name) + '">' + v + '</a>')) + '</td>';
+        }).join("") + '</tr>';
+    }).join("");
+    document.querySelectorAll("th[data-key]").forEach(function (th) {
+      if (th.dataset.key === sortKey) th.setAttribute("aria-sort", "descending"); else th.removeAttribute("aria-sort");
+    });
+  }
+  document.querySelectorAll("th[data-key] button").forEach(function (b) {
+    b.addEventListener("click", function () { sortKey = b.parentNode.dataset.key; render(); });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
