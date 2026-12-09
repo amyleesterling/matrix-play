@@ -1,0 +1,195 @@
+/* MATRIX shared styles: the rain stage, the panel and its parts.
+   Built from scifi-ui (amyleesterling/scifi-ui): the panel surface
+   (components/panel-surface.css), the transmission entrance and the plate
+   button (components/transmission.css), the scan sweep and the bracket push,
+   and hologram-tap.js for every hover. Tokens are set to green here, which is
+   the documented way to give the library a palette. */
+
+:root {
+  --holo-line: 196 255 214;
+  --holo-beam: 120 255 165;
+  --holo-glow: 34 197 94;
+  --holo-panel: 6 14 10;
+  --holo-ink: 232 245 236;
+  --holo-dim: 150 178 160;
+  --mx: 34 197 94;          /* the MATRIX green, as on the live site */
+  --mx-hi: 134 239 172;
+  --rain: 40 255 120;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --sans: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #000; }
+body { color: rgb(var(--holo-ink)); font: 16px/1.55 var(--sans); }
+
+/* the rain: fixed behind everything, never takes a pointer */
+#rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+/* a soft pool of dark in the middle so the panel reads without a hard box */
+.vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgb(0 0 0 / .78) 0%, rgb(0 0 0 / .45) 55%, transparent 85%); }
+
+main { position: relative; z-index: 2; min-height: 100vh; display: grid; place-items: center; padding: 48px 20px; }
+
+/* ---- the panel: holopanel surface + transmission entrance ---- */
+.gate { position: relative; isolation: isolate; width: min(780px, 100%); padding: 40px 44px 30px;
+  border: 1px solid rgb(var(--holo-glow) / .30); border-radius: 4px;
+  background: linear-gradient(158deg, rgb(var(--holo-panel) / .90) 0%, rgb(2 6 4 / .94) 100%);
+  backdrop-filter: blur(6px) saturate(1.2); -webkit-backdrop-filter: blur(6px) saturate(1.2);
+  box-shadow: 0 18px 50px rgb(0 0 0 / .6), 0 0 80px rgb(var(--holo-glow) / .10), inset 0 1px 0 rgb(var(--holo-line) / .10);
+  animation: gate-in 2200ms cubic-bezier(.22,1,.36,1) 900ms both; }
+/* a slow, calm arrival: the rain comes up first, then the panel resolves
+   out of it like something surfacing, with no overshoot */
+@keyframes gate-in {
+  0% { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(14px) brightness(1.6); }
+  45% { opacity: .85; filter: blur(4px) brightness(1.2); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+#rain { animation: rain-in 2600ms ease-out both; }
+@keyframes rain-in { from { opacity: 0; } }
+/* lit hairline along the top edge */
+.gate::before { content: ""; position: absolute; left: 8%; right: 8%; top: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(var(--holo-line) / .95) 50%, transparent);
+  box-shadow: 0 0 12px rgb(var(--holo-beam) / .6); }
+/* scan line that passes down the panel as it arrives */
+.gate-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--holo-line)) 20%, rgb(var(--holo-line)) 80%, transparent);
+  box-shadow: 0 0 12px rgb(var(--holo-beam)); animation: gate-scan 2000ms ease-in-out 1500ms both; }
+@keyframes gate-scan { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+/* HUD brackets that snap in from outside */
+.corner { position: absolute; width: 14px; height: 14px; border: 2px solid rgb(var(--mx-hi)); pointer-events: none;
+  filter: drop-shadow(0 0 4px rgb(var(--mx))); animation: corner-in 1200ms cubic-bezier(.22,1,.36,1) 1800ms both; }
+.corner.tr { top: -5px; right: -5px; border-left: 0; border-bottom: 0; --dx: 14px; --dy: -14px; }
+.corner.bl { bottom: -5px; left: -5px; border-right: 0; border-top: 0; --dx: -14px; --dy: 14px; }
+.corner.tl { top: 6px; left: 6px; width: 8px; height: 8px; border-width: 1px; border-right: 0; border-bottom: 0; --dx: -10px; --dy: -10px; }
+.corner.br { bottom: 6px; right: 6px; width: 8px; height: 8px; border-width: 1px; border-left: 0; border-top: 0; --dx: 10px; --dy: 10px; }
+@keyframes corner-in { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } to { opacity: 1; transform: none; } }
+
+/* ---- masthead ---- */
+.mast { text-align: center; }
+.brand { display: inline-flex; align-items: center; gap: 22px; }
+.brand svg { width: 46px; height: 36px; flex: none; }
+.brand svg rect { fill: rgb(var(--mx)); opacity: .18; animation: cell-on 700ms ease-out both; }
+@keyframes cell-on { to { opacity: 1; } }
+h1 { margin: 0; font: 700 clamp(40px, 7vw, 58px)/1 var(--mono); letter-spacing: .32em; margin-right: -.32em;
+  color: #f2fff6; text-shadow: 0 0 18px rgb(var(--mx) / .55), 0 0 2px rgb(var(--mx-hi) / .8); }
+h1 span { display: inline-block; min-width: .62em; }
+h1 span.scramble { color: rgb(var(--mx-hi)); text-shadow: 0 0 12px rgb(var(--mx)); }
+.expand { margin: 14px 0 0; font: 12.5px/1.4 var(--mono); letter-spacing: .14em; color: rgb(var(--holo-dim)); }
+.expand b { color: rgb(var(--mx-hi)); font-weight: 600; text-shadow: 0 0 8px rgb(var(--mx) / .7); }
+.rule { width: 46px; height: 2px; margin: 16px auto 0; background: rgb(var(--mx)); box-shadow: 0 0 10px rgb(var(--mx));
+  transform-origin: center; animation: rule-draw 1400ms cubic-bezier(.22,1,.36,1) 3600ms both; }
+@keyframes rule-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.lede { margin: 26px 0 22px; font-size: 16.5px; color: rgb(var(--holo-ink) / .9); }
+.lede em { color: #fff; }
+
+/* ---- the four audience cards ---- */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card { position: relative; overflow: hidden; padding: 16px 18px 16px; border: 1px solid rgb(var(--holo-glow) / .28);
+  background: linear-gradient(160deg, rgb(var(--mx) / .07), rgb(0 0 0 / .35) 70%);
+  transition: border-color .25s, box-shadow .25s, background .25s;
+  animation: card-in 1400ms cubic-bezier(.22,1,.36,1) both; }
+.card:nth-child(1) { animation-delay: 2400ms; } .card:nth-child(2) { animation-delay: 2650ms; }
+.card:nth-child(3) { animation-delay: 2900ms; } .card:nth-child(4) { animation-delay: 3150ms; }
+@keyframes card-in { 0% { opacity: 0; transform: translateY(8px); filter: blur(8px); }
+  100% { opacity: 1; transform: none; filter: none; } }
+.card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 700 12px/1.3 var(--mono);
+  letter-spacing: .14em; text-transform: uppercase; color: #f2fff6; }
+.card h2 svg { width: 16px; height: 16px; flex: none; stroke: rgb(var(--mx-hi)); fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px rgb(var(--mx) / .8)); }
+.card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: rgb(var(--holo-ink) / .78); }
+/* brackets that push outward on hover, as on the holoframe */
+.card i { position: absolute; width: 9px; height: 9px; border: 1px solid rgb(var(--mx-hi)); opacity: 0; pointer-events: none;
+  transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .25s; }
+.card i.a { top: 5px; left: 5px; border-right: 0; border-bottom: 0; transform: translate(4px, 4px); }
+.card i.b { bottom: 5px; right: 5px; border-left: 0; border-top: 0; transform: translate(-4px, -4px); }
+/* scan sweep, once per hover */
+.card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, transparent 0, rgb(var(--holo-line) / .16) 50%, transparent 100%) no-repeat;
+  background-size: 100% 34px; background-position: 0 -40px; }
+.card:hover, .card.holo-on, .card:focus-within { border-color: rgb(var(--mx) / .75);
+  box-shadow: 0 0 0 1px rgb(var(--mx) / .25), 0 0 24px -6px rgb(var(--mx) / .7);
+  background: linear-gradient(160deg, rgb(var(--mx) / .13), rgb(0 0 0 / .35) 70%); }
+.card:hover i, .card.holo-on i { opacity: 1; transform: none; }
+.card:hover::after, .card.holo-on::after { animation: sweep 900ms ease-out; }
+@keyframes sweep { 0% { opacity: 1; background-position: 0 -40px; } 100% { opacity: 1; background-position: 0 calc(100% + 40px); } }
+
+/* ---- confirm ---- */
+.confirm { margin: 30px 0 0; padding: 0; border: 0; }
+.confirm legend { padding: 0; margin-bottom: 12px; font: 600 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--mx-hi)); }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; padding: 10px 12px; margin: 0 -12px;
+  cursor: pointer; border-left: 2px solid transparent; transition: background .2s, border-color .2s; }
+.check:hover { background: rgb(var(--mx) / .06); }
+.check input { appearance: none; -webkit-appearance: none; margin: 2px 0 0; width: 20px; height: 20px; cursor: pointer;
+  border: 1.5px solid rgb(var(--mx) / .7); background: rgb(0 0 0 / .5); display: grid; place-items: center; transition: all .2s; }
+.check input::after { content: ""; width: 11px; height: 6px; border: 2px solid #021; border-top: 0; border-right: 0;
+  transform: translateY(-2px) rotate(-45deg) scale(0); transition: transform .2s cubic-bezier(.2,1.4,.4,1); }
+.check input:checked { background: rgb(var(--mx-hi)); border-color: rgb(var(--mx-hi)); box-shadow: 0 0 12px rgb(var(--mx) / .8); }
+.check input:checked::after { transform: translateY(-2px) rotate(-45deg) scale(1); }
+.check input:focus-visible { outline: 2px solid rgb(var(--mx-hi)); outline-offset: 3px; }
+.check:has(input:checked) { border-left-color: rgb(var(--mx)); background: rgb(var(--mx) / .05); }
+.check span { font-size: 15px; color: rgb(var(--holo-ink) / .82); }
+.check strong { color: #fff; font-weight: 600; }
+
+/* ---- actions: the plate button, in green ---- */
+.actions { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 26px; flex-wrap: wrap; }
+.plate { position: relative; border: 0; padding: 0; background: none; cursor: pointer; color: inherit;
+  filter: drop-shadow(0 0 10px rgb(var(--mx) / .45)); transition: filter .25s, transform .2s, opacity .3s; }
+.plate:hover:not(:disabled) { filter: drop-shadow(0 0 18px rgb(var(--mx-hi) / .75)); transform: translateY(-1px); }
+.plate:active:not(:disabled) { transform: scale(.98); }
+.plate:focus-visible { outline: 2px solid rgb(var(--mx-hi)); outline-offset: 3px; }
+.plate:disabled { cursor: not-allowed; opacity: .42; filter: none; }
+.plate-face { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 12px; padding: 13px 26px 13px 28px;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  background: linear-gradient(135deg, rgb(22 163 74 / .62), rgb(34 197 94 / .66) 45%, rgb(16 120 90 / .62));
+  color: #f0fff5; font: 700 13.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; white-space: nowrap;
+  text-shadow: 0 0 8px rgb(var(--mx-hi) / .9); }
+.plate-face::before { content: ""; position: absolute; inset: 0; padding: 1px; clip-path: inherit;
+  background: linear-gradient(135deg, #d9ffe6, rgb(var(--mx-hi) / .35) 40%, rgb(var(--mx-hi) / .85));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+/* the light band only runs once the door is open: ambient, so it loops */
+.plate:not(:disabled) .plate-face::after { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 50%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(220 255 232 / .55), transparent); transform: skewX(-20deg);
+  animation: shine 3.4s ease-in-out infinite; }
+@keyframes shine { 0%, 50% { left: -70%; } 100% { left: 140%; } }
+.tick { position: absolute; width: 6px; height: 6px; border: 1px solid #d9ffe6; pointer-events: none; }
+.tick.a { top: 3px; right: 3px; border-left: 0; border-bottom: 0; }
+.tick.b { bottom: 3px; left: 3px; border-right: 0; border-top: 0; }
+.signout { font: 13px var(--mono); color: rgb(var(--mx)); text-decoration: none; letter-spacing: .06em; }
+.signout:hover, .signout:focus-visible { color: rgb(var(--mx-hi)); text-decoration: underline; }
+.hint { width: 100%; text-align: center; margin: 2px 0 0; font: 12px var(--mono); color: rgb(var(--holo-dim)); min-height: 1.4em; }
+
+/* ---- footer ---- */
+.foot { margin-top: 28px; padding-top: 18px; border-top: 1px solid rgb(var(--mx) / .18); text-align: center;
+  font-size: 13px; color: rgb(var(--holo-ink) / .7); }
+.foot a { color: rgb(var(--mx)); text-decoration: none; }
+.foot a:hover, .foot a:focus-visible { color: rgb(var(--mx-hi)); text-decoration: underline; }
+.foot .inst { display: block; margin-top: 8px; font: 600 11px var(--sans); letter-spacing: .24em; text-transform: uppercase; color: rgb(var(--holo-ink) / .55); }
+.provenance { margin: 12px 0 0; font: 11px var(--mono); letter-spacing: .06em; color: rgb(var(--holo-dim) / .8); }
+
+/* ---- the exit: rain washes out to the light site ---- */
+.wash { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: #fff; }
+body.leaving .gate { transition: opacity .5s, transform .6s, filter .6s; opacity: 0; transform: scale(1.03); filter: blur(6px) brightness(2); }
+body.leaving .vignette { transition: opacity .6s; opacity: 0; }
+body.leaving .wash { transition: opacity 1.1s cubic-bezier(.6,0,.4,1) .35s; opacity: 1; }
+.arrived { position: fixed; inset: 0; z-index: 6; display: none; place-items: center; background: #fff; color: #111;
+  font: 15px var(--sans); text-align: center; padding: 20px; }
+.arrived.show { display: grid; animation: fade .5s both; }
+.arrived a { color: #15803d; }
+@keyframes fade { from { opacity: 0; } }
+
+@media (max-width: 640px) {
+  .gate { padding: 30px 20px 24px; }
+  .cards { grid-template-columns: 1fr; }
+  h1 { letter-spacing: .2em; margin-right: -.2em; }
+  .brand { gap: 14px; }
+  .expand { letter-spacing: .04em; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate, .gate-scan, .corner, .card, .rule, .brand svg rect { animation: none !important; }
+  .gate-scan { display: none; }
+  .card::after { display: none; }
+  .plate .plate-face::after { animation: none !important; display: none; }
+  body.leaving * { transition: none !important; }
+}

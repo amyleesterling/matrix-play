@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATRIX · Sign in</title>
+<link rel="stylesheet" href="matrix.css">
+<style>
+/* the sign in card is narrower than the gate and holds one action */
+.gate.signin { width: min(560px, 100%); padding: 44px 44px 30px; text-align: center; }
+.signin .lede { margin: 26px auto 8px; max-width: 40ch; }
+.status { display: inline-flex; align-items: center; gap: 9px; margin: 6px 0 0; padding: 5px 12px;
+  border: 1px solid rgb(var(--mx) / .35); background: rgb(var(--mx) / .06);
+  font: 600 10.5px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--mx-hi));
+  animation: card-in 1400ms cubic-bezier(.22,1,.36,1) 2600ms both; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--mx-hi)); box-shadow: 0 0 8px rgb(var(--mx)); }
+
+/* Google's own dark button (its published colors and type), set inside a
+   lit frame whose brackets push in on hover, like the cards on the gate */
+.gwrap { position: relative; display: inline-block; margin: 28px 0 6px; padding: 7px;
+  animation: card-in 1400ms cubic-bezier(.22,1,.36,1) 2900ms both; }
+.gwrap i { position: absolute; width: 10px; height: 10px; border: 1.5px solid rgb(var(--mx-hi)); pointer-events: none;
+  filter: drop-shadow(0 0 4px rgb(var(--mx))); opacity: .55; transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .25s; }
+.gwrap i.a { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.gwrap i.b { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.gwrap i.c { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.gwrap i.d { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.gwrap:hover i, .gwrap:focus-within i, .gwrap.holo-on i { opacity: 1; }
+.gwrap:hover i.a, .gwrap:focus-within i.a, .gwrap.holo-on i.a { transform: translate(-4px, -4px); }
+.gwrap:hover i.b, .gwrap:focus-within i.b, .gwrap.holo-on i.b { transform: translate(4px, -4px); }
+.gwrap:hover i.c, .gwrap:focus-within i.c, .gwrap.holo-on i.c { transform: translate(-4px, 4px); }
+.gwrap:hover i.d, .gwrap:focus-within i.d, .gwrap.holo-on i.d { transform: translate(4px, 4px); }
+.gbtn { display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 18px 0 12px; border-radius: 4px;
+  background: #131314; border: 1px solid #8e918f; color: #e3e3e3; text-decoration: none;
+  font: 500 15px 'Roboto', 'Inter', system-ui, sans-serif; letter-spacing: .01em;
+  box-shadow: 0 0 0 1px rgb(var(--mx) / 0), 0 0 24px -6px rgb(var(--mx) / 0); transition: box-shadow .3s, border-color .3s; }
+.gbtn svg { width: 20px; height: 20px; flex: none; }
+.gbtn:hover, .gbtn:focus-visible { border-color: rgb(var(--mx-hi)); box-shadow: 0 0 0 1px rgb(var(--mx) / .35), 0 0 24px -6px rgb(var(--mx) / .8); }
+.gbtn:focus-visible { outline: 2px solid rgb(var(--mx-hi)); outline-offset: 4px; }
+.signin .foot { margin-top: 30px; }
+@media (prefers-reduced-motion: reduce) { .status, .gwrap { animation: none; } .gwrap i { transition: none; } }
+@media (max-width: 640px) { .gate.signin { padding: 34px 20px 24px; } }
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<main>
+  <section class="gate signin" aria-labelledby="title">
+    <div class="gate-scan" aria-hidden="true"></div>
+    <i class="corner tr" aria-hidden="true"></i><i class="corner bl" aria-hidden="true"></i>
+    <i class="corner tl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+
+    <header class="mast">
+      <div class="brand">
+        <svg viewBox="0 0 46 36" aria-hidden="true">
+          <rect x="0"  y="0"  width="10" height="10" rx="1.5" style="animation-delay:1800ms"/>
+          <rect x="12" y="0"  width="10" height="10" rx="1.5" style="animation-delay:1950ms"/>
+          <rect x="24" y="0"  width="10" height="10" rx="1.5" style="animation-delay:2100ms"/>
+          <rect x="36" y="0"  width="10" height="10" rx="1.5" style="animation-delay:2250ms"/>
+          <rect x="0"  y="13" width="10" height="10" rx="1.5" style="animation-delay:2400ms"/>
+          <rect x="12" y="13" width="10" height="10" rx="1.5" style="animation-delay:2550ms"/>
+          <rect x="24" y="13" width="10" height="10" rx="1.5" style="animation-delay:2700ms"/>
+          <rect x="36" y="13" width="10" height="10" rx="1.5" style="animation-delay:2850ms"/>
+          <rect x="0"  y="26" width="10" height="10" rx="1.5" style="animation-delay:3000ms"/>
+          <rect x="12" y="26" width="10" height="10" rx="1.5" style="animation-delay:3150ms"/>
+          <rect x="24" y="26" width="10" height="10" rx="1.5" style="animation-delay:3300ms"/>
+          <rect x="36" y="26" width="10" height="10" rx="1.5" style="animation-delay:3450ms"/>
+        </svg>
+        <h1 id="title" aria-label="MATRIX"><span aria-hidden="true">M</span><span aria-hidden="true">A</span><span aria-hidden="true">T</span><span aria-hidden="true">R</span><span aria-hidden="true">I</span><span aria-hidden="true">X</span></h1>
+      </div>
+      <p class="expand"><b>M</b>odel <b>A</b>ssessment <b>T</b>ables of <b>R</b>ecorded <b>I</b>nput-response e<b>X</b>periments</p>
+      <div class="rule" aria-hidden="true"></div>
+    </header>
+
+    <p class="lede">Benchmarks for connectome-constrained <em>Drosophila</em> simulations.</p>
+    <p class="status">Closed beta · invited users only</p>
+
+    <div>
+      <div class="gwrap" data-holo-tap>
+        <i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>
+        <!-- prototype: no sign in here, the button just walks on to the gate -->
+        <a class="gbtn" href="index.html">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Sign in with Google
+        </a>
+      </div>
+    </div>
+
+    <footer class="foot">
+      Developed by <a href="https://flywire.ai">FlyWire</a> at the <a href="https://pni.princeton.edu">Princeton Neuroscience Institute</a>
+      <span class="inst">Princeton University</span>
+    </footer>
+  </section>
+</main>
+
+<script src="hologram-tap.js"></script>
+<script src="rain.js"></script>
+</body>
+</html>
