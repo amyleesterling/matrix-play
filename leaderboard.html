@@ -29,37 +29,34 @@ h1 { margin: 0; font: 700 30px/1.1 var(--sans); letter-spacing: -.01em; }
 .totals { display: flex; gap: 22px; font: 12px var(--mono); color: var(--dim); }
 .totals b { display: block; font: 700 20px var(--mono); color: var(--ink); }
 
-/* podium: top three by total contributions */
-.podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 14px; margin: 28px 0 8px; }
-.step { position: relative; text-align: center; padding: 18px 12px 14px; border: 1px solid var(--line2); border-radius: 6px;
-  background: linear-gradient(180deg, #fff, #f6faf8); animation: rise 600ms cubic-bezier(.16,1,.3,1) both; }
-.step.p1 { order: 2; padding-top: 26px; border-color: var(--mx-hi); background: linear-gradient(180deg, var(--mx-soft), #fff);
-  box-shadow: 0 10px 30px -14px rgb(22 163 74 / .55); animation-delay: 260ms; }
-.step.p2 { order: 1; animation-delay: 120ms; } .step.p3 { order: 3; animation-delay: 380ms; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-.av { width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center;
-  font: 700 15px var(--mono); color: var(--mx-deep); background: var(--mx-soft); border: 1.5px solid var(--mx-hi); }
-.p1 .av { width: 56px; height: 56px; font-size: 18px; }
-/* Pyr's monthly podium cups (static/images/champions, as the monthly
-   champions notification shows them), each standing still on a plinth in
-   its own metal, the place number cut into the front */
-.stand { display: flex; flex-direction: column; align-items: center; margin: 0 auto 12px; }
-.cup { position: relative; z-index: 1; display: block; width: 78px; height: 78px; margin-bottom: -12px; object-fit: contain;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / .22)); }
-.p1 .cup { width: 104px; height: 104px; }
-.plinth { position: relative; width: 92px; height: var(--h, 24px); margin-top: 10px; padding-top: 9px; display: grid; place-items: center;
-  border-radius: 0 0 46px 46px / 0 0 9px 9px; font: 700 12px var(--mono); color: rgb(255 255 255 / .92); text-shadow: 0 1px 1px rgb(0 0 0 / .35);
-  background: linear-gradient(90deg, var(--c2), var(--c1) 32%, var(--c1) 58%, var(--c2));
-  box-shadow: 0 10px 14px -10px rgb(0 0 0 / .45); }
-.plinth::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 18px; border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 35%, var(--t1), var(--t2)); box-shadow: inset 0 -1px 0 rgb(0 0 0 / .12); }
-.p1 .plinth { width: 116px; --h: 38px; border-radius: 0 0 58px 58px / 0 0 10px 10px; font-size: 14px;
-  --c1: #ecc85a; --c2: #a07a12; --t1: #fbeeb8; --t2: #d9b443; }
-.p2 .plinth { --h: 28px; --c1: #dfe5ea; --c2: #87939c; --t1: #f7f9fa; --t2: #c2cad1; }
-.p3 .plinth { --h: 22px; --c1: #d99c6c; --c2: #864b22; --t1: #f3d2b6; --t2: #c27c48; }
+/* podium: top three by total contributions. Three solid steps on one
+   floor, each of Pyr's monthly cups (static/images/champions, as the
+   monthly champions notification shows them) standing on top of its step */
+.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 0; margin: 30px auto 8px; max-width: 760px;
+  border-bottom: 2px solid var(--ink); }
+.step { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.step.p1 { order: 2; } .step.p2 { order: 1; } .step.p3 { order: 3; }
+.cup { position: relative; z-index: 1; display: block; width: 84px; height: 84px; object-fit: contain; margin-bottom: -3px; }
+.p1 .cup { width: 116px; height: 116px; }
+.block { position: relative; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding: 16px 12px 12px; border: 1px solid var(--line2); border-bottom: 0; background: linear-gradient(180deg, #fbfdfc, #eef4f0); }
+.block::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 4px; background: var(--metal); }
+.block::after { content: ""; position: absolute; top: 3px; left: 50%; width: 64px; height: 8px; transform: translateX(-50%);
+  border-radius: 50%; background: radial-gradient(ellipse, rgb(0 0 0 / .22), transparent 70%); }
+.p1 .block { height: 196px; border-color: var(--mx-hi); background: linear-gradient(180deg, var(--mx-soft), #e3f5ea); z-index: 1;
+  --metal: linear-gradient(90deg, #a07a12, #ecc85a 40%, #fbeeb8 55%, #a07a12); }
+.p1 .block::after { width: 84px; }
+.p2 .block { height: 160px; border-right: 0; --metal: linear-gradient(90deg, #87939c, #dfe5ea 40%, #f7f9fa 55%, #87939c); }
+.p3 .block { height: 138px; border-left: 0; --metal: linear-gradient(90deg, #864b22, #d99c6c 40%, #f3d2b6 55%, #864b22); }
+.place { font: 700 30px/1 var(--mono); color: rgb(11 18 16 / .12); position: absolute; bottom: 10px; left: 0; right: 0; }
+.p1 .place { font-size: 40px; }
 .step .who { font-weight: 600; overflow-wrap: anywhere; }
-.step .score { font: 700 26px/1.2 var(--mono); color: var(--mx-deep); margin-top: 4px; }
+.step .score { font: 700 24px/1.2 var(--mono); color: var(--mx-deep); margin-top: 2px; }
+.p1 .score { font-size: 30px; }
 .step .score small { display: block; font: 500 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.step { animation: rise 600ms cubic-bezier(.16,1,.3,1) both; }
+.step.p2 { animation-delay: 120ms; } .step.p1 { animation-delay: 260ms; } .step.p3 { animation-delay: 380ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 
 /* the table */
 .tablewrap { overflow-x: auto; margin-top: 22px; }
@@ -78,6 +75,8 @@ td { padding: 12px 12px; border-bottom: 1px solid var(--line); text-align: right
 td:first-child { width: 44px; text-align: left; font: 600 13px var(--mono); color: var(--dim); }
 td.person { text-align: left; }
 .person-in { display: flex; align-items: center; gap: 10px; }
+.av { width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 15px var(--mono); color: var(--mx-deep); background: var(--mx-soft); border: 1.5px solid var(--mx-hi); }
 .person-in .av { width: 30px; height: 30px; margin: 0; font-size: 11px; border-width: 1px; flex: none; }
 tbody tr { transition: background .15s; animation: row 400ms ease-out both; }
 tbody tr:hover { background: #f5faf7; }
@@ -99,8 +98,10 @@ footer a { color: var(--mx); text-decoration: none; text-transform: uppercase; f
 footer a:hover, footer a:focus-visible { text-decoration: underline; }
 
 @media (max-width: 640px) {
-  .podium { grid-template-columns: 1fr; }
-  .step.p1, .step.p2, .step.p3 { order: 0; }
+  .cup { width: 58px; height: 58px; } .p1 .cup { width: 76px; height: 76px; }
+  .step .who { font-size: 12.5px; } .step .score { font-size: 18px; } .p1 .score { font-size: 22px; }
+  .step .score small { display: none; } .block { padding: 12px 6px 8px; }
+  .p1 .block { height: 150px; } .p2 .block { height: 122px; } .p3 .block { height: 104px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -167,10 +168,11 @@ footer a:hover, footer a:focus-visible { text-decoration: underline; }
   // podium
   var top = PEOPLE.slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 3);
   document.getElementById("podium").innerHTML = top.map(function (p, i) {
-    return '<div class="step p' + (i + 1) + '"><div class="stand">' +
-      '<img class="cup" src="cups/' + ["gold", "silver", "bronze"][i] + '-cup.webp" alt="' + ["Gold", "Silver", "Bronze"][i] + ' cup">' +
-      '<div class="plinth" aria-label="Place ' + (i + 1) + '">' + (i + 1) + '</div></div>' + '<div class="who">' + esc(p.name) + '</div>' +
-      '<div class="score">' + p.total + '<small>contributions</small></div></div>';
+    return '<div class="step p' + (i + 1) + '">' +
+      '<img class="cup" src="cups/' + ["gold", "silver", "bronze"][i] + '-cup.webp" alt="' + ["Gold", "Silver", "Bronze"][i] + ' cup, place ' + (i + 1) + '">' +
+      '<div class="block"><div class="who">' + esc(p.name) + '</div>' +
+      '<div class="score">' + p.total + '<small>contributions</small></div>' +
+      '<div class="place" aria-hidden="true">' + (i + 1) + '</div></div></div>';
   }).join("");
 
   // table, sortable by any count
