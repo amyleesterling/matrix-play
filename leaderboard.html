@@ -79,6 +79,46 @@ a.n:hover, a.n:focus-visible { color: #fff; background: var(--mx); }
 a.n:focus-visible { outline: 2px solid var(--mx-hi); outline-offset: 2px; }
 .n.zero { color: #b8c4bd; font-weight: 400; }
 
+/* Pyr achievement art. Each count climbs its own ladder of six badges. */
+.pname { display: flex; flex-direction: column; gap: 5px; }
+.shelf { display: flex; gap: 4px; }
+.shelf .bdg { width: 26px; height: 26px; } .shelf .bdg img { width: 20px; height: 20px; }
+.bdg { position: relative; width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, #fff, #eef7f1 70%); border: 1px solid var(--line2); }
+.bdg img { width: 24px; height: 24px; object-fit: contain; }
+.bdg[data-tier="6"], .bdg[data-tier="5"] { border-color: var(--gold); box-shadow: 0 0 0 2px rgb(201 154 6 / .15); }
+.bdg[data-tier="3"], .bdg[data-tier="4"] { border-color: var(--mx-hi); }
+.bdg .tip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px); opacity: 0; pointer-events: none;
+  white-space: nowrap; padding: 5px 9px; border-radius: 4px; background: var(--ink); color: #fff; font: 500 11.5px var(--sans);
+  transition: opacity .15s, transform .15s; z-index: 3; }
+.bdg:hover .tip, .bdg:focus .tip { opacity: 1; transform: translateX(-50%); }
+.bdg:focus-visible { outline: 2px solid var(--mx-hi); outline-offset: 2px; }
+.step .trophies { display: flex; justify-content: center; gap: 6px; margin-top: 10px; min-height: 40px; }
+.step .trophies .bdg { width: 40px; height: 40px; }
+.step .trophies .bdg img { width: 32px; height: 32px; }
+.p1 .trophies .bdg { animation: pop 500ms cubic-bezier(.2,1.4,.4,1) both; }
+.p1 .trophies .bdg:nth-child(2) { animation-delay: 80ms; } .p1 .trophies .bdg:nth-child(3) { animation-delay: 160ms; } .p1 .trophies .bdg:nth-child(4) { animation-delay: 240ms; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+.ach { margin-top: 40px; }
+.ach h2 { margin: 0 0 4px; font: 700 20px var(--sans); }
+.ach > p { margin: 0 0 16px; font-size: 13px; color: var(--dim); }
+.ladder { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.ladder h3 { margin: 0; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+.rungs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.rung { text-align: center; }
+.rung .art { width: 64px; height: 64px; margin: 0 auto 4px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, #fff, #eef7f1 70%); border: 1px solid var(--line2); transition: transform .2s; }
+.rung .art img { width: 52px; height: 52px; object-fit: contain; }
+.rung.locked .art { background: #f4f6f5; }
+.rung.locked .art img { filter: grayscale(1) opacity(.3); }
+.rung:not(.locked) .art { border-color: var(--mx-hi); box-shadow: 0 6px 16px -10px rgb(22 163 74 / .7); }
+.rung:not(.locked):hover .art { transform: translateY(-2px) rotate(-4deg); }
+.rung b { display: block; font: 600 12px var(--sans); }
+.rung small { font: 11px var(--mono); color: var(--dim); }
+.rung.locked b { color: var(--dim); font-weight: 500; }
+@media (max-width: 760px) { .ladder { grid-template-columns: 1fr; } .rungs { grid-template-columns: repeat(3, 1fr); } .shelf .bdg { width: 22px; height: 22px; } }
+
 .note { margin: 16px 0 0; font-size: 13px; color: var(--dim); max-width: 70ch; }
 footer { margin-top: 48px; padding: 16px 0; border-top: 1px solid var(--line); text-align: center; font: 12px var(--mono); color: var(--dim); letter-spacing: .06em; }
 footer a { color: var(--mx); text-decoration: none; text-transform: uppercase; font-weight: 600; }
@@ -120,6 +160,12 @@ footer a:hover, footer a:focus-visible { text-decoration: underline; }
 
   <p class="note">Counted from the records: who suggested each paper (seed documents, app uploads), who wrote each expert review and who left feedback. Click a count for what that person left. The podium ranks by the total of all four.</p>
 
+  <section class="ach" aria-labelledby="ach-h">
+    <h2 id="ach-h">Achievements</h2>
+    <p>Each count climbs its own ladder, at 1, 5, 10, 25, 50 and 100. Lit badges have been earned by someone on this board.</p>
+    <div id="ladders"></div>
+  </section>
+
   <footer><a href="index.html">Home</a> · <a href="#">About</a> · BUILD demo</footer>
 </div>
 
@@ -128,12 +174,33 @@ footer a:hover, footer a:focus-visible { text-decoration: underline; }
   "use strict";
   // Demo data. Invented names, so nothing real is published from this repo.
   var PEOPLE = [
-    { name: "Demo Researcher A", seeded: 4, ingested: 3, reviewed: 9, feedback: 13 },
+    { name: "Demo Researcher A", seeded: 12, ingested: 8, reviewed: 27, feedback: 54 },
     { name: "Demo Researcher B", seeded: 0, ingested: 0, reviewed: 2, feedback: 6 },
-    { name: "Demo Researcher C", seeded: 7, ingested: 5, reviewed: 0, feedback: 1 },
+    { name: "Demo Researcher C", seeded: 31, ingested: 6, reviewed: 0, feedback: 3 },
     { name: "demo.user@example.edu", seeded: 1, ingested: 0, reviewed: 0, feedback: 0 }
   ];
   var KEYS = ["seeded", "ingested", "reviewed", "feedback"];
+
+  // Pyr achievement art, one ladder per count
+  var STEPS = [1, 5, 10, 25, 50, 100];
+  var LADDERS = {
+    seeded:   { label: "Papers seeded", unit: "papers seeded", art: ["scroll", "lab-notebook", "cajals-sketchbook", "star-chart", "golden-record", "galaxy-map"],
+                names: ["Scroll", "Lab Notebook", "Cajal's Sketchbook", "Star Chart", "Golden Record", "Galaxy Map"] },
+    ingested: { label: "Papers ingested", unit: "papers ingested", art: ["pipette", "test-tube", "centrifuge", "gene-sequencer", "electron-microscope", "connectome"],
+                names: ["Pipette", "Test Tube", "Centrifuge", "Gene Sequencer", "Electron Microscope", "Connectome"] },
+    reviewed: { label: "Experiments reviewed", unit: "experiments reviewed", art: ["magnifying-glass", "compound-microscope", "oscilloscope", "spectrometer", "tomography", "black-hole-imager"],
+                names: ["Magnifying Glass", "Compound Microscope", "Oscilloscope", "Spectrometer", "Tomography", "Black Hole Imager"] },
+    feedback: { label: "Feedback given", unit: "pieces of feedback", art: ["message-in-a-bottle", "lantern", "case-file", "fingerprint-kit", "skeleton-key", "treasure-chest"],
+                names: ["Message in a Bottle", "Lantern", "Case File", "Fingerprint Kit", "Skeleton Key", "Treasure Chest"] }
+  };
+  function tier(v) { var t = 0; STEPS.forEach(function (s, i) { if (v >= s) t = i + 1; }); return t; }
+  function badge(k, v) {
+    var t = tier(v); if (!t) return "";
+    var L = LADDERS[k], nm = L.names[t - 1];
+    return '<span class="bdg" tabindex="0" data-tier="' + t + '" aria-label="' + nm + ': ' + v + ' ' + L.unit + '">' +
+      '<img src="badges/' + L.art[t - 1] + '.webp" alt="" loading="lazy"><span class="tip">' + nm + ' · ' + v + ' ' + L.unit + '</span></span>';
+  }
+  function shelf(p) { return KEYS.map(function (k) { return badge(k, p[k]); }).join(""); }
   PEOPLE.forEach(function (p) { p.total = KEYS.reduce(function (s, k) { return s + p[k]; }, 0); });
 
   function initials(n) {
@@ -155,7 +222,17 @@ footer a:hover, footer a:focus-visible { text-decoration: underline; }
   document.getElementById("podium").innerHTML = top.map(function (p, i) {
     return '<div class="step p' + (i + 1) + '"><span class="medal" aria-label="Place ' + (i + 1) + '">' + (i + 1) + '</span>' +
       '<div class="av" aria-hidden="true">' + initials(p.name) + '</div><div class="who">' + esc(p.name) + '</div>' +
-      '<div class="score">' + p.total + '<small>contributions</small></div></div>';
+      '<div class="score">' + p.total + '<small>contributions</small></div><div class="trophies">' + shelf(p) + '</div></div>';
+  }).join("");
+
+  // the achievement ladders, lit where anyone on the board has reached them
+  document.getElementById("ladders").innerHTML = KEYS.map(function (k) {
+    var L = LADDERS[k], best = Math.max.apply(null, PEOPLE.map(function (p) { return p[k]; }));
+    return '<div class="ladder"><h3>' + L.label + '</h3><div class="rungs">' + L.art.map(function (a, i) {
+      var on = best >= STEPS[i];
+      return '<div class="rung' + (on ? '' : ' locked') + '"><div class="art"><img src="badges/' + a + '.webp" alt="" loading="lazy"></div>' +
+        '<b>' + L.names[i] + '</b><small>' + STEPS[i] + '+' + (on ? '' : ' · locked') + '</small></div>';
+    }).join("") + '</div></div>';
   }).join("");
 
   // table, sortable by any count
@@ -165,7 +242,7 @@ footer a:hover, footer a:focus-visible { text-decoration: underline; }
     var max = {}; KEYS.concat("total").forEach(function (k) { max[k] = Math.max.apply(null, PEOPLE.map(function (p) { return p[k]; })) || 1; });
     tbody.innerHTML = rows.map(function (p, i) {
       return '<tr style="animation-delay:' + (i * 50) + 'ms"><td>' + (i + 1) + '</td>' +
-        '<td class="person"><span class="person-in"><span class="av" aria-hidden="true">' + initials(p.name) + '</span>' + esc(p.name) + '</span></td>' +
+        '<td class="person"><span class="person-in"><span class="av" aria-hidden="true">' + initials(p.name) + '</span><span class="pname">' + esc(p.name) + (shelf(p) ? '<span class="shelf">' + shelf(p) + '</span>' : '') + '</span></span></td>' +
         KEYS.concat("total").map(function (k) {
           var v = p[k], w = (v / max[k] * 100).toFixed(1) + "%";
           return '<td>' + (v === 0 ? '<span class="n zero">0</span>'
